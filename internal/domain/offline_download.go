@@ -4,6 +4,7 @@ import "context"
 
 // OfflineDownloadTaskRecord 是离线下载任务的持久化记录。
 type OfflineDownloadTaskRecord struct {
+	AIPlan                string
 	TaskID                string
 	AccountID             int64
 	AccountName           string

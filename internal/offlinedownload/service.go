@@ -263,7 +263,7 @@ func (s *Service) AddShare(ctx context.Context, p AddShareParams) (*Task, error)
 		status, phase, progress = driver.OfflineStatusPending, "", 0
 	}
 	task := &Task{
-		TaskID: newID(), AccountID: p.AccountID, AccountName: accountName, DriverType: driverType,
+		AIPlan: p.AIPlan, TaskID: newID(), AccountID: p.AccountID, AccountName: accountName, DriverType: driverType,
 		ProviderKind: ProviderNative, SourceKind: SourceShare, Source: prepared.value.Source,
 		Name:           strutil.FirstNonEmpty(strings.TrimSpace(result.Name), prepared.value.Name, "分享文件"),
 		TargetParentID: p.TargetParentID, TargetDisplayPath: normalizeDisplayPath(p.TargetDisplayPath),
@@ -376,7 +376,7 @@ func (s *Service) AddURLs(ctx context.Context, p AddURLParams) ([]Task, error) {
 			message = "已提交到网盘"
 		}
 		task := Task{
-			TaskID:            newID(),
+			AIPlan: p.AIPlan, TaskID: newID(),
 			AccountID:         p.AccountID,
 			AccountName:       accountName,
 			DriverType:        driverType,
@@ -895,7 +895,7 @@ func (s *Service) applyUpdates(accountID int64, updates []driver.OfflineTaskUpda
 				FileID:    task.FileID,
 				FileName:  task.Name,
 			})
-			s.bus.Publish(context.Background(), eventbus.OfflineDownloadCompleted{
+			s.bus.Publish(context.Background(), eventbus.OfflineDownloadCompleted{AIPlan: task.AIPlan,
 				TaskID:            task.TaskID,
 				AccountID:         task.AccountID,
 				TargetParentID:    task.TargetParentID,
@@ -918,7 +918,7 @@ func (s *Service) notifyShareCompleted(task *Task) {
 		s.bus.Publish(context.Background(), eventbus.FileMutated{AccountID: task.AccountID, Op: "offline_download", ParentID: task.TargetParentID, FileID: task.FileID, FileName: task.Name})
 	}
 	if s.bus != nil {
-		s.bus.Publish(context.Background(), eventbus.OfflineDownloadCompleted{TaskID: task.TaskID, AccountID: task.AccountID, TargetParentID: task.TargetParentID, TargetDisplayPath: task.TargetDisplayPath, FileID: task.FileID, FileName: task.Name})
+		s.bus.Publish(context.Background(), eventbus.OfflineDownloadCompleted{AIPlan: task.AIPlan, TaskID: task.TaskID, AccountID: task.AccountID, TargetParentID: task.TargetParentID, TargetDisplayPath: task.TargetDisplayPath, FileID: task.FileID, FileName: task.Name})
 	}
 }
 
@@ -1221,7 +1221,7 @@ func recordFromTask(task *Task) *domain.OfflineDownloadTaskRecord {
 	}
 	diagnosticsJSON := serializeJSON(task.MagnetDiagnostics)
 	return &domain.OfflineDownloadTaskRecord{
-		TaskID: task.TaskID, AccountID: task.AccountID, AccountName: task.AccountName,
+		AIPlan: task.AIPlan, TaskID: task.TaskID, AccountID: task.AccountID, AccountName: task.AccountName,
 		DriverType: task.DriverType, ProviderKind: providerKind, ExecutorType: task.ExecutorType,
 		SourceKind: task.SourceKind, Source: task.Source,
 		Name: task.Name, ProviderTaskID: task.ProviderTaskID, ProviderState: task.ProviderState, InfoHash: task.InfoHash,
@@ -1242,7 +1242,7 @@ func taskFromRecord(rec *domain.OfflineDownloadTaskRecord) *Task {
 	}
 	diagnostics := deserializeJSON[*MagnetDiagnostics](rec.MagnetDiagnosticsJSON)
 	return &Task{
-		TaskID: rec.TaskID, AccountID: rec.AccountID, AccountName: rec.AccountName,
+		AIPlan: rec.AIPlan, TaskID: rec.TaskID, AccountID: rec.AccountID, AccountName: rec.AccountName,
 		DriverType: rec.DriverType, ProviderKind: providerKind, ExecutorType: rec.ExecutorType,
 		SourceKind: rec.SourceKind, Source: rec.Source,
 		Name: rec.Name, ProviderTaskID: rec.ProviderTaskID, ProviderState: rec.ProviderState, InfoHash: rec.InfoHash,

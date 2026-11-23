@@ -32,6 +32,7 @@ type FileMutated struct {
 
 // OfflineDownloadCompleted 离线下载任务首次进入成功状态。
 type OfflineDownloadCompleted struct {
+	AIPlan            string
 	TaskID            string
 	AccountID         int64
 	TargetParentID    string

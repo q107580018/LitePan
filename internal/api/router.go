@@ -145,8 +145,9 @@ type Handler struct {
 	devUnlocked bool
 	slowLogs    slowRequestLogs
 
-	panSouJobsMu sync.Mutex
-	panSouJobs   map[string]*panSouJob
+	assistantTickets assistantTickets
+	panSouJobsMu     sync.Mutex
+	panSouJobs       map[string]*panSouJob
 }
 
 // NewRouter 装配并返回 HTTP 路由（含内嵌管理页面）。
@@ -374,6 +375,11 @@ func NewRouter(d Deps) http.Handler {
 					r.Post("/browse", h.browseLocalUpload)
 					r.Post("/upload", h.createLocalUploadTasks)
 				})
+				r.Get("/ai-assistant/routes", h.assistantRoutes)
+				r.Get("/ai-assistant/history", h.assistantHistory)
+				r.Post("/ai-assistant/chat", h.assistantChat)
+				r.Post("/ai-assistant/preview", h.assistantPreview)
+				r.Post("/ai-assistant/confirm", h.assistantConfirm)
 				r.Route("/tools/ai-organize", func(r chi.Router) {
 					r.Get("/config", h.getAIOrganizeConfig)
 					r.Put("/config", h.updateAIOrganizeConfig)

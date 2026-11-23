@@ -26,7 +26,8 @@ func (s *Service) RunAsync(ctx context.Context, id int64, triggerSource string) 
 	}, nil
 }
 
-func (s *Service) runRule(id int64, triggerSource string) {
+func (s *Service) runRule(job queuedRun) {
+	id, triggerSource := job.ruleID, job.triggerSource
 	defer s.endRun(id)
 	s.mu.Lock()
 	parent := s.appCtx
@@ -37,6 +38,10 @@ func (s *Service) runRule(id int64, triggerSource string) {
 	ctx, cancel := context.WithTimeout(parent, 6*time.Hour)
 	defer cancel()
 
+	if job.triggerSource == assistantSource {
+		s.runAssistant(ctx, job)
+		return
+	}
 	rule, err := s.rules.Get(ctx, id)
 	if err != nil {
 		s.log.Warn("读取自动化规则失败", "rule_id", id, "err", err)
@@ -352,6 +357,8 @@ func (s *Service) runStrm(ctx context.Context, params strmScanParams) map[string
 			"task_id":          updated.ID,
 			"name":             updated.Name,
 			"last_scan_status": updated.LastScanStatus,
+			"scanned":          updated.ScannedCount, "generated": updated.GeneratedCount,
+			"updated": updated.UpdatedCount, "removed": updated.RemovedCount,
 		},
 	}
 }
@@ -377,6 +384,9 @@ func (s *Service) runStrmScrape(ctx context.Context, params strmScrapeActionPara
 	}
 	for {
 		progress := s.strmScrape.GetProgress()
+		if progress.TaskID != taskID {
+			return map[string]any{"status": "failed", "success": false, "message": "刮削回执属于其他任务，无法核验"}
+		}
 		if !progress.Running {
 			status, success := strmScrapeOutcome(progress, params.failurePolicy)
 			message := strings.TrimSpace(progress.Message)
@@ -531,6 +541,11 @@ type submitRunResult struct {
 }
 
 func (s *Service) submitRun(ruleID int64, triggerSource string, dedupe bool) submitRunResult {
+	return s.enqueue(queuedRun{ruleID: ruleID, triggerSource: triggerSource}, dedupe)
+}
+
+func (s *Service) enqueue(job queuedRun, dedupe bool) submitRunResult {
+	ruleID := job.ruleID
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.stopping || (s.appCtx != nil && s.appCtx.Err() != nil) {
@@ -540,11 +555,13 @@ func (s *Service) submitRun(ruleID int64, triggerSource string, dedupe bool) sub
 		return submitRunResult{queued: true}
 	}
 	if !s.startupReady || s.runningRuleID != 0 {
-		s.pendingRuns = append(s.pendingRuns, queuedRun{ruleID: ruleID, triggerSource: triggerSource})
-		s.pendingCount[ruleID]++
+		s.pendingRuns = append(s.pendingRuns, job)
+		if job.triggerSource != assistantSource {
+			s.pendingCount[ruleID]++
+		}
 		return submitRunResult{queued: true}
 	}
-	s.startRunLocked(queuedRun{ruleID: ruleID, triggerSource: triggerSource})
+	s.startRunLocked(job)
 	return submitRunResult{}
 }
 
@@ -553,7 +570,7 @@ func (s *Service) startRunLocked(run queuedRun) {
 	if s.runDone == nil {
 		s.runDone = make(chan struct{})
 	}
-	go s.runRule(run.ruleID, run.triggerSource)
+	go s.runRule(run)
 }
 
 func (s *Service) releaseStartupQueue() {
@@ -576,6 +593,9 @@ func (s *Service) takePendingRunLocked() *queuedRun {
 	}
 	queued := s.pendingRuns[0]
 	s.pendingRuns = s.pendingRuns[1:]
+	if queued.triggerSource == assistantSource {
+		return &queued
+	}
 	if s.pendingCount[queued.ruleID] > 1 {
 		s.pendingCount[queued.ruleID]--
 	} else {

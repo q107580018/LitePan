@@ -17,6 +17,8 @@ import (
 )
 
 type Service struct {
+	receipts   domain.AssistantReceiptRepository
+	reviewer   StepReviewer
 	rules      domain.AutomationRuleRepository
 	runs       domain.AutomationRunRepository
 	apiKeys    *apikey.Service
@@ -43,6 +45,8 @@ type Service struct {
 }
 
 type Options struct {
+	Receipts   domain.AssistantReceiptRepository
+	Reviewer   StepReviewer
 	Rules      domain.AutomationRuleRepository
 	Runs       domain.AutomationRunRepository
 	ApiKeys    *apikey.Service
@@ -119,6 +123,7 @@ type WebhookEvent struct {
 }
 
 type queuedRun struct {
+	taskID, plan  string
 	ruleID        int64
 	triggerSource string
 }
@@ -129,6 +134,7 @@ func New(opts Options) *Service {
 		log = slog.Default()
 	}
 	return &Service{
+		receipts: opts.Receipts, reviewer: opts.Reviewer,
 		rules:        opts.Rules,
 		runs:         opts.Runs,
 		apiKeys:      opts.ApiKeys,

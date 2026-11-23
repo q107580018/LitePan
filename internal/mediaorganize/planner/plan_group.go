@@ -174,6 +174,32 @@ func (p *Planner) prepareGroup(key groupKey, items []batchEntry, tmdbInfo tmdbMa
 		}
 	}
 
+	if allowRecognition && isTV && title != "" && p.recognition != nil && p.recognition.Available() {
+		group := deferredGroup{sourceIDs: make([]string, len(items))}
+		group.request.WorkID = groupUID
+		group.request.Directory = recognitionDirectory(key, items)
+		resolvedKey := key
+		resolvedKey.title = title
+		for i := range items {
+			group.sourceIDs[i] = fmt.Sprintf("file_%d", i+1)
+		}
+		resolved, err := p.resolveUnparsedEpisodes(&group, resolvedKey, items)
+		if p.ctx.Err() != nil {
+			return p.ctx.Err()
+		}
+		if err != nil {
+			p.log("[计划] 未能补判全部集数：" + err.Error())
+		}
+		byID := map[string]*int{}
+		for _, r := range resolved {
+			byID[r.SourceID] = r.Episode
+		}
+		for i := range items {
+			if items[i].fileParsed.Episode == nil {
+				items[i].fileParsed.Episode = byID[group.sourceIDs[i]]
+			}
+		}
+	}
 	shortTitle := tmdbTitle
 	if shortTitle == "" {
 		shortTitle = title

@@ -57,6 +57,7 @@ type Capabilities struct {
 }
 
 type Task struct {
+	AIPlan            string             `json:"-"`
 	TaskID            string             `json:"task_id"`
 	AccountID         int64              `json:"account_id"`
 	AccountName       string             `json:"account_name"`
@@ -93,6 +94,7 @@ type Task struct {
 }
 
 type AddURLParams struct {
+	AIPlan            string
 	AccountID         int64
 	ProviderKind      string
 	URLs              []string
@@ -135,6 +137,7 @@ type PrepareShareParams struct {
 }
 
 type AddShareParams struct {
+	AIPlan            string
 	AccountID         int64
 	PreparationID     string
 	FileIDs           []string
