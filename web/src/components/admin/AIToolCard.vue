@@ -12,10 +12,11 @@ import AppButton from "@/components/base/AppButton.vue";
 import ToolCard from "@/components/admin/ToolCard.vue";
 import ProxyWorkspace, { type ProxyField, type ProxyWorkspaceItem } from "@/components/admin/ProxyWorkspace.vue";
 
-const props = withDefaults(defineProps<{ searchQuery?: string }>(), { searchQuery: "" });
+const props = withDefaults(defineProps<{ searchQuery?: string; compact?: boolean }>(), { searchQuery: "" });
 
 const aiConfig = ref<AIOrganizeConfig>({ enabled: false, items: [] });
 const aiOpen = ref(false);
+const loaded = ref(false);
 const aiSaving = ref(false);
 const aiTesting = ref(false);
 const aiTestError = ref("");
@@ -88,12 +89,15 @@ async function load() {
     aiConfig.value = await aiOrganizeApi.getConfig();
   } catch (e) {
     toast.error(getApiErrorMessage(e, "加载 AI 配置失败"));
+  } finally {
+    loaded.value = true;
   }
 }
 
 onMounted(load);
 
 function openWorkspace() {
+  aiTestError.value = "";
   aiOpen.value = true;
   if (aiConfig.value.items.length) {
     selectInstance(aiConfig.value.items[0].id);
@@ -257,10 +261,11 @@ function configCompleteFromInstances(items: AIOrganizeInstanceUpdate[]) {
 
 <template>
   <div v-show="matches('AI 辅助识别')">
-    <ToolCard
+    <slot v-if="compact" :loaded="loaded" :enabled="aiConfig.enabled" :model="activeConfigName" :saving="aiSaving" :open-settings="openWorkspace" :toggle-enabled="toggleEnabled" />
+    <ToolCard v-else
       :enabled="aiConfig.enabled"
       name="AI 辅助识别"
-      driver="目录整理 · 低置信作品补判"
+      driver="媒体助手 · 目录整理"
       logo-src="/logos/AI.png"
       logo-alt="AI"
       :stat-value="activeConfigName || '待配置'"
