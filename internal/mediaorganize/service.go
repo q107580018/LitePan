@@ -332,16 +332,14 @@ func (s *Service) RunTask(ctx context.Context, taskID string) (map[string]any, e
 			} else {
 				s.appendLog(taskID, fmt.Sprintf("[MediaOrganize] 任务异常: %v", buildErr))
 			}
-			task.Status = domain.MediaOrganizeStatusError
-			task.LastRunResult = nil
+			task.Status = domain.MediaOrganizeStatusIdle
 			task.LastRunAt = time.Now()
 			_ = s.repo.Update(runCtx, task)
 			return
 		}
 		if err := s.savePlan(taskID, plan); err != nil {
 			s.appendLog(taskID, fmt.Sprintf("[MediaOrganize] 任务异常: %v", err))
-			task.Status = domain.MediaOrganizeStatusError
-			task.LastRunResult = nil
+			task.Status = domain.MediaOrganizeStatusIdle
 			task.LastRunAt = time.Now()
 			_ = s.repo.Update(runCtx, task)
 			return
@@ -671,9 +669,6 @@ func (s *Service) applyPlanRunner(ctx context.Context, taskID string, plan *Plan
 	summaryBytes, _ := json.Marshal(summary)
 	task.Status = domain.MediaOrganizeStatusIdle
 	task.LastRunAt = time.Now()
-	if err != nil && !aborted {
-		task.Status = domain.MediaOrganizeStatusError
-	}
 	task.LastRunResult = summaryBytes
 	_ = s.repo.Update(context.Background(), task)
 	_ = s.deletePlanFile(taskID)

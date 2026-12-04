@@ -15,7 +15,6 @@ import AdminAnnouncementModal from "@/components/admin/AdminAnnouncementModal.vu
 import { useAnnouncement } from "@/composables/useAnnouncement";
 
 const adminPageLoaders = {
-  assistant: () => import("@/components/admin/AIAssistant.vue"),
   dashboard: () => import("@/components/admin/DashboardManagement.vue"),
   accounts: () => import("@/components/admin/AccountManagement.vue"),
   settings: () => import("@/components/admin/SystemSettings.vue"),
@@ -46,7 +45,6 @@ const nav = [
   { key: "accounts", label: "存储管理", icon: "hdd" },
   { key: "settings", label: "系统设置", icon: "cogs" },
   { key: "tasks", label: "任务管理", icon: "tasks" },
-  { key: "assistant", label: "AI 媒体助手", icon: "robot" },
   { key: "tools", label: "辅助工具", icon: "toolbox" },
   { key: "cross-transfer", label: "跨盘传输", icon: "right-left" },
   { key: "share", label: "文件共享", icon: "share-alt" },
@@ -132,7 +130,6 @@ const page = ref(normalize(route.query.page));
 provideAdminPageContext(page);
 const adminHomeReturnMode = ref<"sidebar" | "top_icon">("top_icon");
 const cachedPageComponents: Record<string, Component> = {
-  assistant: defineAsyncComponent(adminPageLoaders.assistant),
   dashboard: DashboardManagement,
   accounts: AccountManagement,
   tasks: TaskManagement,

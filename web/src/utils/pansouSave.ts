@@ -69,7 +69,7 @@ function hostMatches(host: string, patterns: string[] | undefined): string {
 }
 
 /** 判断账号能力能否接收该结果，能则返回转存方式信息。 */
-export function accountAccept(item: Pick<PanSouItem, "url">, caps: OfflineDownloadCapabilities): {
+function accountAccept(item: Pick<PanSouItem, "url">, caps: OfflineDownloadCapabilities): {
   mode: PanSouSaveMode;
   match: string;
 } | null {

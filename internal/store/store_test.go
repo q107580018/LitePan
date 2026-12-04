@@ -278,20 +278,3 @@ func TestOfflineDownloadTaskRenameFieldsRoundTrip(t *testing.T) {
 		t.Fatalf("确认后的更新未生效: %+v", rows[0])
 	}
 }
-
-func TestOfflineAssistantBindingPersists(t *testing.T) {
-	s := newTestStore(t)
-	ctx := context.Background()
-	r := &domain.OfflineDownloadTaskRecord{TaskID: "transfer", AccountID: 1, AIPlan: "v1"}
-	if err := s.OfflineDownloads.Upsert(ctx, r); err != nil {
-		t.Fatal(err)
-	}
-	r.Status = "running"
-	if err := s.OfflineDownloads.Upsert(ctx, r); err != nil {
-		t.Fatal(err)
-	}
-	items, err := s.OfflineDownloads.List(ctx)
-	if err != nil || len(items) != 1 || items[0].AIPlan != "v1" {
-		t.Fatalf("%+v %v", items, err)
-	}
-}

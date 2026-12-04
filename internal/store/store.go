@@ -14,7 +14,6 @@ type Store struct {
 	StrmBranches        domain.StrmBranchRepository
 	StrmDirCache        domain.StrmDirCacheRepository
 	UploadTasks         domain.UploadTaskRepository
-	AssistantReceipts   domain.AssistantReceiptRepository
 	OfflineDownloads    domain.OfflineDownloadTaskRepository
 	MediaOrganizeTasks  domain.MediaOrganizeTaskRepository
 	FuseMounts          domain.FuseMountRepository
@@ -37,7 +36,6 @@ func New(db *DB) *Store {
 		StrmBranches:        &strmBranchRepo{db: db},
 		StrmDirCache:        &strmDirCacheRepo{db: db},
 		UploadTasks:         &uploadTaskRepo{db: db},
-		AssistantReceipts:   &assistantRepo{db: db},
 		OfflineDownloads:    &offlineDownloadTaskRepo{db: db},
 		MediaOrganizeTasks:  &mediaOrganizeTaskRepo{db: db},
 		FuseMounts:          &fuseMountRepo{db: db},

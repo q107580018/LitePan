@@ -205,7 +205,6 @@ func wireServices(cfg config.Config, logs *logx.Manager, st *storeBundle, core *
 		},
 	})
 	automationSvc := automation.New(automation.Options{
-		Receipts: st.store.AssistantReceipts, Reviewer: aiOrganizeSvc,
 		Rules:      st.store.AutomationRules,
 		Runs:       st.store.AutomationRuns,
 		Strm:       strmSvc,

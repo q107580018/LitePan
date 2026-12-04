@@ -135,7 +135,7 @@
                           <strong>{{ step.name || '未知动作' }}</strong>
                           <span>第 {{ Number(step.index || 0) + 1 }} 步</span>
                         </div>
-                        <div class="runs-step-msg">{{ step.message || stepStatusText(step.status) }}<span v-if="step.ai_review"> · AI：{{ step.ai_review }}</span></div>
+                        <div class="runs-step-msg">{{ step.message || stepStatusText(step.status) }}</div>
                       </div>
                     </li>
                   </ul>
@@ -2011,7 +2011,6 @@ const runStatusText = (status) => {
 }
 
 const runSourceLabel = (source) => {
-  if (source === 'ai_chat') return 'AI 媒体助手'
   if (source === 'manual') return '手动'
   if (source === 'external_event' || source === 'webhook') return '第三方'
   if (source === 'offline_download') return '离线下载'

@@ -107,20 +107,6 @@ func (s *Service) writeTVExtras(ctx context.Context, data *tvSeasonData, g workG
 		interval = 300 * time.Millisecond
 	}
 	seasonDirs := listLocalSeasonDirs(g.absDir)
-	if g.pinned {
-		selected := map[string]bool{}
-		for _, entry := range g.entries {
-			selected[filepath.Dir(entry.absPath)] = true
-		}
-		dirs := seasonDirs[:0]
-		for _, d := range seasonDirs {
-			if selected[d.absPath] {
-				dirs = append(dirs, d)
-			}
-		}
-		seasonDirs = dirs
-	}
-	// 剧集根季海报（seasonXX-poster.jpg）
 	if err := s.writeSeasonPosters(ctx, data, g, overwrite, seasonDirs); err != nil {
 		return err
 	}

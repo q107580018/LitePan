@@ -17,15 +17,7 @@ func (s *Service) Register(bus *eventbus.Bus) {
 }
 
 func (s *Service) onOfflineDownloadCompleted(ctx context.Context, event eventbus.OfflineDownloadCompleted) {
-	if s == nil {
-		return
-	}
-	// An approved transfer is bound to exactly one reviewed chain. Never fan out to other directory listeners.
-	if event.AIPlan != "" {
-		s.enqueue(queuedRun{ruleID: assistantQueueSlot, triggerSource: assistantSource, taskID: event.TaskID, plan: event.AIPlan}, false)
-		return
-	}
-	if s.rules == nil {
+	if s == nil || s.rules == nil {
 		return
 	}
 	rows, err := s.rules.List(ctx, false)
