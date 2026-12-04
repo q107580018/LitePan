@@ -205,14 +205,14 @@ func (s *Service) runAssistant(ctx context.Context, job queuedRun) {
 }
 
 func (s *Service) runAssistantSteps(ctx context.Context, id string, approved AssistantPlan, receipt *domain.AssistantReceipt) error {
-	actions := approved.actions()
+	actions := prepareActions(approved.actions())
 	var mediaIDs []domain.OrganizedMedia
 	var generated []domain.GeneratedMedia
 	for i := -1; i < len(actions); i++ {
 		stage, name := "transfer", "转存完成"
 		if i >= 0 {
 			stage = actions[i].Type
-			name = actionDisplayName(actions[i])
+			name = actionDisplayName(actions[i].RuleAction)
 		}
 		receipt.Message = "执行并核验：" + name
 		if err := s.receipts.Save(ctx, id, *receipt); err != nil {

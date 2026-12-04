@@ -35,7 +35,7 @@ func (p *Planner) planGroupWithMatch(
 		return err
 	}
 
-	group, err := p.prepareGroup(key, items, tmdbInfo)
+	group, err := p.prepareGroup(key, items, tmdbInfo, allowRecognition)
 	if err != nil {
 		return err
 	}
@@ -141,7 +141,7 @@ func (p *Planner) resolveGroupMatch(
 	return tmdbInfo, true, nil
 }
 
-func (p *Planner) prepareGroup(key groupKey, items []batchEntry, tmdbInfo tmdbMatchResult) (plannedGroup, error) {
+func (p *Planner) prepareGroup(key groupKey, items []batchEntry, tmdbInfo tmdbMatchResult, allowRecognition bool) (plannedGroup, error) {
 	isTV := key.mediaKind == "tv"
 	groupUID := groupUIDOf(key)
 	title := strings.TrimSpace(key.title)
@@ -185,7 +185,7 @@ func (p *Planner) prepareGroup(key groupKey, items []batchEntry, tmdbInfo tmdbMa
 		}
 		resolved, err := p.resolveUnparsedEpisodes(&group, resolvedKey, items)
 		if p.ctx.Err() != nil {
-			return p.ctx.Err()
+			return plannedGroup{}, p.ctx.Err()
 		}
 		if err != nil {
 			p.log("[计划] 未能补判全部集数：" + err.Error())
